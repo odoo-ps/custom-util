@@ -393,11 +393,15 @@ def set_studio_view(cr, path, inherit_xml_id):
         from odoo.tools import config  # noqa: PLC0415
 
         config["test_enable"] = True
-        if type(server) == ThreadedServer and not server.httpd:
+        # NOTE: From 20.0, `server` doesn't have `httpd` attribute
+        if type(server) == ThreadedServer and (
+            (hasattr(server, "httpd") and not server.httpd) or not config.get("http_port")
+        ):
             ThreadedServer.http_spawn(server)
 
     from odoo.addons.web_studio.controllers.main import WebStudioController  # noqa: PLC0415
     from odoo.addons.web_studio.models import ir_ui_view  # noqa: PLC0415,F401
+
     if util.version_gte("19.0"):
         from odoo.addons.http_routing.tests.common import MockRequest  # noqa: PLC0415
     else:
